@@ -170,7 +170,11 @@ The completion verdict is `ACK_SIGN 0x84` (SEALED/SECURED) or `ACK_END 0x83`
 (CHECK). The `[QAPP]` boot stamp is only a non-fatal confirmation; the
 appliance prints a complete banner literal, so it should match.
 
-Verify on hardware: banner with no garbling (160 MHz clock handover),
+Verify on hardware: banner with no garbling (APP reconfigures the PLL to
+200 MHz itself via vendor SystemInit; the UART baud derives from live
+registers, so a wrong declared frequency would not show up here — count the
+`[tick]` console lines against a wall clock instead, they scale with the
+SysTick rate),
 `part` -> `app1`, `swqboot` -> `[BOOT]` banner, then a second full QIAP
 upgrade with the new image. Use "Erase Sectors" rather than full-chip erase
 when flashing with Keil, so the META manifest is not wiped.

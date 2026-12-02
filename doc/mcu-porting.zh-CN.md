@@ -145,7 +145,12 @@ secver 魔数与串口接线共 22 项，每次拉取上游后都应重跑。
 ## 5. 时钟交接是另一件事
 
 几何不是唯一的芯片相关项。QBOOT **不复位 RCC** 直接跳转，Quilla.FR 曾因 HAL
-用陈旧的 `SystemCoreClock` 变量计算波特率而出现 6 倍偏差。本项目在板级 DTS
-声明 160 MHz 与 QBOOT 继承的时钟树对齐；新移植必须确认继承时钟与 Zephyr 的
-波特率推导一致。该项已列入 `doc/qboot-adaptation.md` 的上板验证清单，目前
-尚未验证。
+用陈旧的 `SystemCoreClock` 变量计算波特率而出现 6 倍偏差。本板的 APP **不
+继承** QBOOT 的 160 MHz 时钟树：vendor `SystemInit()` 自行重配 PLL，200M 档
+由 `app/CMakeLists.txt` 注入的编译定义（`__SYSTEM_CLOCK_200M_PLL_HXTAL=
+200000000`）选定。板级 DTS 声明同一数值，使 Zephyr 的 SysTick 换算与实际
+编程的时钟一致。新移植必须保证三者同步——SystemInit 档位、DTS
+`clock-frequency`、以及 vendor 频率等级（GD32F502VE 上限 200 MHz，252/280
+MHz 档属于 GD32F503/505）。GD32 串口驱动的波特率取自实时寄存器，声明频率
+错了不会破坏控制台——时钟以控制台 `[tick]` 行对表实测为准（
+app/src/uart_tick.c）。

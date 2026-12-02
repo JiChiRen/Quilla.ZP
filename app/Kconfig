@@ -33,9 +33,14 @@ config QUILLA_ZP_SECVER_OFFSET
 	hex "Security-version record offset from APP start"
 	default 0x400
 
-config QUILLA_ZP_LED_BEAT_MS
-	int "LED heart-beat period in milliseconds (0 disables)"
+config QUILLA_ZP_UART_TICK
+	bool "UART tick: one console line per interval (clock verification)"
+	default y
+
+config QUILLA_ZP_UART_TICK_MS
+	int "UART tick interval in milliseconds"
 	default 1000
+	depends on QUILLA_ZP_UART_TICK
 
 endmenu
 

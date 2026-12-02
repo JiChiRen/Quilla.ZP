@@ -17,7 +17,7 @@
  *
  *   quilla_shell.c  SHELL_CMD_REGISTER (part / version / swqboot)
  *                   SYS_INIT           (banner)
- *   led.c           K_THREAD_DEFINE   (LED heart-beat, optional)
+ *   uart_tick.c     K_THREAD_DEFINE   (UART tick line, optional)
  *   quilla_secver.c section attribute + ROM_START linker snippet (QAV1)
  *   quilla_meta.c   flash API, invoked only by the swqboot command
  *

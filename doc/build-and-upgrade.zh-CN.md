@@ -159,7 +159,9 @@ python quilla\tools\quilla_host_updater.py COMx app\build-w\zephyr\zephyr.bin --
 `[QAPP]` 启动戳只是非致命的二次确认；本 appliance 打印完整 banner 字面量，
 应能匹配。
 
-上板需验证：横幅无乱码（160 MHz 时钟交接）、`part` -> `app1`、
+上板需验证：横幅无乱码（APP 经 vendor SystemInit 自行把 PLL 重配到
+200 MHz；串口波特率取自实时寄存器，声明频率错了这里不会暴露——应数
+`[tick]` 控制台行对表，它随时基等比缩放）、`part` -> `app1`、
 `swqboot` -> `[BOOT]` 横幅，随后用新镜像完成第二次完整 QIAP 升级。用 Keil
 烧录时选「Erase Sectors」而非全片擦除，避免抹掉 META manifest。
 

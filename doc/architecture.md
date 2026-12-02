@@ -31,7 +31,7 @@ each side and checked by `tools/check_contract.py`:
 | META flags | `APP1` / `QIAP` / `QBOOT` in `quilla-qboot-flag.h` | `QUILLA_ZP_FLAG_*` in `app/src/quilla_meta.h` |
 | secver | `QAV1` + version at `APP_START + 0x400` | `.quilla_secver` section at the same address |
 | Console | USART0 / PB6-PB7 / 115200 | board DTS + pinctrl overlay |
-| Core clock | 160 MHz, 8 MHz HXTAL + PLL | `clock-frequency = <DT_FREQ_M(160)>` in board DTS |
+| Core clock | 200 MHz, 8 MHz HXTAL + PLL | Self-configured: vendor `SystemInit()` programs the PLL (200 MHz scenario injected via `app/CMakeLists.txt`); board DTS `clock-frequency = <DT_FREQ_M(200)>` states the real value |
 
 ## Boot and update sequence
 

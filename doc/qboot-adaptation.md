@@ -31,10 +31,11 @@ repository.
 | 115200 console on USART0 / PB6-PB7 | out-of-tree board DTS + pinctrl |
 
 QBOOT sets `SCB->VTOR = APP_START`, loads MSP and the reset handler from the
-first two words, and jumps **without resetting RCC**. The board DTS declares
-160 MHz so Zephyr's clock driver and UART baud derivation agree with the
-inherited 160 MHz clock tree. This clock handover is one of the items that
-must be confirmed on hardware (see the checklist below).
+first two words, and jumps **without resetting RCC**. The APP does not use
+that clock state: the vendor `SystemInit()` reconfigures the PLL itself, and
+`app/CMakeLists.txt` injects the 200 MHz scenario as a compile definition.
+The board DTS declares the same 200 MHz so Zephyr's SysTick conversion
+matches the programmed clock (see `doc/mcu-porting.md` §5).
 
 ## 3. Flash geometry
 
@@ -59,7 +60,7 @@ part-specific values in its DTS:
 | --- | --- | --- |
 | Flash | 1024 KiB | 512 KiB |
 | SRAM | 128 KiB | 64 KiB |
-| CPU clock | 252 MHz | 160 MHz |
+| CPU clock | 252 MHz (GD32F503 grade) | 200 MHz (GD32F502VE grade, max 200 MHz) |
 | USART0 pins | PA9 / PA10 | PB6 / PB7 (AF0) |
 
 Reusing a sibling SoC description is a pragmatic porting step, **not a claim
@@ -80,7 +81,9 @@ Not yet performed. Before any release:
 2. Inspect the map file: `quilla_zp_secver` is at `0x08007400`, `.text` starts
    after it, and `_vector_start` is `0x08007000`.
 3. On power-up the console prints `[QAPP] Quilla.ZP V1.0.0001` with no
-   garbling (confirms the 160 MHz clock handover and 115200 baud).
+   garbling (confirms 115200 baud; the GD32 UART driver derives baud from
+   live registers so it alone does not prove the declared frequency — count
+   the `[tick]` console lines for the 200 MHz clock, one per second).
 4. `part` returns `app1`; Zephyr shell prompt contains no ANSI escapes.
 5. `swqboot` writes the META flag and QBOOT comes back with `[BOOT] ...`.
 6. A full QIAP upgrade with CHECK, then SEALED/SEC, returns the completion ACK

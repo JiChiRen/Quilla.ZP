@@ -30,7 +30,7 @@ QBOOT 不引用 appliance 的任何头文件或源文件，appliance 也不引�
 | META flag | `quilla-qboot-flag.h` 的 `APP1` / `QIAP` / `QBOOT` | `app/src/quilla_meta.h` 的 `QUILLA_ZP_FLAG_*` |
 | secver | `APP_START + 0x400` 处的 `QAV1` + 版本 | 同地址的 `.quilla_secver` 段 |
 | 串口 | USART0 / PB6-PB7 / 115200 | 板级 DTS + pinctrl overlay |
-| 主频 | 160 MHz，8 MHz HXTAL + PLL | 板级 DTS `clock-frequency = <DT_FREQ_M(160)>` |
+| 主频 | 200 MHz，8 MHz HXTAL + PLL | 自行重配：vendor `SystemInit()` 编程 PLL（200M 档经 `app/CMakeLists.txt` 注入）；板级 DTS `clock-frequency = <DT_FREQ_M(200)>` 声明真实值 |
 
 ## 启动与升级时序
 

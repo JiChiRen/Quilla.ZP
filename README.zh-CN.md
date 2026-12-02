@@ -69,8 +69,11 @@ Embedded 13.2）完成一次干净的 `west build -b gd32f502ve_quilla`，零告
 
 - 旧 APP `swqboot` → QBOOT → QIAP 完整升级：42004 B / 5.2 s 写入，SIGN 验签
   通过（ACK_SIGN 0x84），防回滚 secver=1 被接受
-- QBOOT 跳转后横幅 `[QAPP] Quilla.ZP V1.0.0001` 一行干净输出（160 MHz 时钟
-  交接与波特率推导正确，无乱码）；多次冷启动结果一致
+- QBOOT 跳转后横幅 `[QAPP] Quilla.ZP V1.0.0001` 一行干净输出（更正
+  2026-12-02：APP 时钟并非"交接"——vendor SystemInit 自行重配 PLL；当时
+  的构建实跑 252 MHz 而 DTS 声明 160 MHz。波特率正确是因为 GD32 串口驱动
+  从实时寄存器取值。时钟现已改为声明过的 200M 档，见
+  `doc/mcu-porting.zh-CN.md` 第 5 节）；多次冷启动结果一致
 - Zephyr shell 正常工作，`help` 列出 `part` / `version` / `swqboot` 等
 - ZP 自身 `swqboot`（XIP 下 Zephyr flash 驱动写 META flag + 冷复位）成功回到
   `[BOOT]` 横幅，未报 META 提交失败

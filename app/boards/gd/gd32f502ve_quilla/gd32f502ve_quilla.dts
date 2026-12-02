@@ -27,18 +27,20 @@
 	};
 
 	aliases {
-		/* led0 is intentionally not defined here: the reference board's LED
-		 * pin is not part of the QBOOT contract. Add a led0 alias in
-		 * app.overlay to enable the heart-beat thread. */
+		/* The board has no LED: the periodic heart-beat goes to the
+		 * console UART as a [tick] line instead (app/src/uart_tick.c),
+		 * which also serves as the on-target clock verification. */
 	};
 };
 
-/* GD32F502VE: 512 KiB Flash / 64 KiB SRAM, 160 MHz (8 MHz HXTAL -> PLL).
- * QBOOT leaves the RCC configured at 160 MHz when it jumps; declaring the
- * same frequency here keeps Zephyr's clock driver and UART baud derivation
- * consistent with the inherited clock tree. */
+/* GD32F502VE: 512 KiB Flash / 64 KiB SRAM. The CPU node clock-frequency
+ * must state the frequency the SoC actually runs at: the vendor SystemInit()
+ * reconfigures the PLL itself (see app/CMakeLists.txt, which selects the
+ * 200 MHz HXTAL scenario), so this is a self-configured 200 MHz clock, not
+ * the 160 MHz tree QBOOT leaves behind. Keeping the declaration honest keeps
+ * Zephyr's SysTick tick conversion and UART baud derivation correct. */
 &cpu0 {
-	clock-frequency = <DT_FREQ_M(160)>;
+	clock-frequency = <DT_FREQ_M(200)>;
 };
 
 &flash0 {

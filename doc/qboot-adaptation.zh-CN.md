@@ -30,9 +30,10 @@ git clone -b main   https://github.com/GD32-MCU-IOT/gd32_zephyr.git appliance
 | USART0 / PB6-PB7 上的 115200 控制台 | out-of-tree 板级 DTS + pinctrl |
 
 QBOOT 设置 `SCB->VTOR = APP_START`，从前两个字装载 MSP 与复位向量，然后
-**不复位 RCC** 直接跳转。板级 DTS 声明 160 MHz，使 Zephyr 时钟驱动与 UART
-波特率推导和继承的时钟树一致。该时钟交接是必须上板确认的项目之一（见下文
-清单）。
+**不复位 RCC** 直接跳转。APP 不使用这份时钟状态：vendor `SystemInit()`
+自行重配 PLL，`app/CMakeLists.txt` 以编译定义注入 200M 档。板级 DTS 声明
+同一 200 MHz，使 Zephyr 的 SysTick 换算与编程时钟一致（见
+`doc/mcu-porting.zh-CN.md` 第 5 节）。
 
 ## 3. Flash 几何
 
@@ -54,7 +55,7 @@ SoC 描述，只在 DTS 中覆盖型号相关值：
 | --- | --- | --- |
 | Flash | 1024 KiB | 512 KiB |
 | SRAM | 128 KiB | 64 KiB |
-| 主频 | 252 MHz | 160 MHz |
+| 主频 | 252 MHz（GD32F503 等级） | 200 MHz（GD32F502VE 等级，上限 200 MHz） |
 | USART0 引脚 | PA9 / PA10 | PB6 / PB7（AF0） |
 
 复用同系列 SoC 描述是务实的移植步骤，**不等于声称 F502VE 与 F503V 寄存器
@@ -72,8 +73,9 @@ Zephyr 主树中，因此构建前 `west update` 必须成功。
 1. `west build` 使用 out-of-tree 板与锁定的 Zephyr 树构建成功。
 2. 检查 map 文件：`quilla_zp_secver` 位于 `0x08007400`，`.text` 在其后，
    `_vector_start` 为 `0x08007000`。
-3. 上电串口打印 `[QAPP] Quilla.ZP V1.0.0001` 且无乱码（确认 160 MHz 时钟
-   交接与 115200 波特率）。
+3. 上电串口打印 `[QAPP] Quilla.ZP V1.0.0001` 且无乱码（确认 115200 波特率；
+   GD32 串口驱动从实时寄存器取波特率，该项不能证明声明频率——200 MHz 时钟
+   以控制台 `[tick]` 行对表为准，每秒一行）。
 4. `part` 返回 `app1`；Zephyr shell 提示符不含 ANSI 转义。
 5. `swqboot` 写入 META flag，QBOOT 打印 `[BOOT] ...` 回来。
 6. 分别用 CHECK、SEALED/SEC 完成一次完整 QIAP 升级，收到完成码且新 APP 启动。

@@ -10,6 +10,15 @@ cmake_minimum_required(VERSION 3.20.0)
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(quilla_zp LANGUAGES C)
 
+# System clock: the vendor SystemInit() (called from soc_early_init_hook)
+# selects its PLL scenario through __SYSTEM_CLOCK_* macros. The fork's stock
+# gd32f50x file ships the 200 MHz HXTAL scenario (the highest within the
+# GD32F502VE 200 MHz grade); the macro is injected here as a compile
+# definition instead of editing the vendor source, the same mechanism
+# upstream applies for GD32F405/407. The value matters: the SystemCoreClock
+# initializer expands from this macro.
+zephyr_compile_definitions(__SYSTEM_CLOCK_200M_PLL_HXTAL=200000000)
+
 # Each Quilla-side capability is a separate translation unit registered
 # through Zephyr's own mechanisms (SHELL_CMD_REGISTER, SYS_INIT, Kconfig,
 # devicetree). Nothing is added to the upstream Zephyr tree.
@@ -18,7 +27,7 @@ target_sources(app PRIVATE
   src/quilla_shell.c
   src/quilla_meta.c
   src/quilla_secver.c
-  src/led.c
+  src/uart_tick.c
 )
 
 # quilla-version.h is the single source for the signed security version

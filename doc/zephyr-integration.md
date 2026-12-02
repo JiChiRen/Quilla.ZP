@@ -36,13 +36,15 @@ The literal `[QAPP] switching to QBOOT...` is deliberately kept as a complete
 string in the image: host tools extract the post-upgrade boot-stamp candidate
 from the binary.
 
-## LED heart-beat — `K_THREAD_DEFINE` + devicetree
+## UART tick — `K_THREAD_DEFINE` + Kconfig
 
-`app/src/led.c` registers a static Zephyr thread and reads the LED from the
-`led0` devicetree alias. If the alias is absent the file contributes nothing,
-and the application still builds and runs. The LED pin of the reference board
-is not part of the QBOOT contract, so no pin is invented here; add a `led0`
-alias to `app/app.overlay` for the actual board.
+`app/src/uart_tick.c` registers a static Zephyr thread that prints one
+`[tick]` line per interval (default 1000 ms, `CONFIG_QUILLA_ZP_UART_TICK`
+/ `CONFIG_QUILLA_ZP_UART_TICK_MS`). The board has no LED, so this console
+heart-beat doubles as the on-target clock verification: absolute-deadline
+scheduling from the SysTick-derived uptime keeps the period drift-free, so
+counting lines against a wall clock checks the declared
+`CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC`.
 
 ## META record writer — flash API and chosen node
 
@@ -95,7 +97,9 @@ compile-time error; the two images silently disagree about the partition map.
 
 `app/boards/gd/gd32f502ve_quilla/` is a HWMv2 out-of-tree board selected with
 `-DBOARD_ROOT=app`. It reuses the upstream `gd32f50x` SoC description and
-overrides only part-specific values: 512 KiB Flash, 64 KiB SRAM, 160 MHz, and
+overrides only part-specific values: 512 KiB Flash, 64 KiB SRAM, a 200 MHz
+core clock (matching the vendor SystemInit PLL scenario selected in
+`app/CMakeLists.txt`), and
 USART0 remapped to PB6/PB7 (AF0) at 115200. `chosen` selects the console,
 shell UART and flash controller. `app/app.overlay` is reserved for board
 wiring that is not part of the QBOOT contract.

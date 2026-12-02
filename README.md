@@ -78,7 +78,11 @@ Verified on real hardware (GD32F502VE, QBOOT V0.11.0002 in SEC mode):
   written in 5.2 s, SIGN verified (ACK_SIGN 0x84), anti-rollback accepted
   secver=1
 - after the jump the banner `[QAPP] Quilla.ZP V1.0.0001` arrives as one
-  clean line (160 MHz clock handover and baud rate derivation correct);
+  clean line (correction 2026-12-02: the APP clock was not "handed over" —
+  the vendor SystemInit reconfigures the PLL itself; that build ran at 252
+  MHz with the DTS declaring 160 MHz. Baud was correct because the GD32
+  UART driver derives it from live registers. The clock is now a declared
+  200 MHz scenario — see `doc/mcu-porting.md` §5);
   repeated cold boots behave identically
 - the Zephyr shell works; `help` lists `part` / `version` / `swqboot` etc.
 - the appliance's own `swqboot` (META flag write through the Zephyr flash

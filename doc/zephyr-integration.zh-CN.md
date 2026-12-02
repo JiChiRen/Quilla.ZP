@@ -30,11 +30,13 @@ Zephyr shell 自带 `help` 与 `kernel` 命令组，不重复实现。
 `[QAPP] switching to QBOOT...` 有意保留为镜像中的完整字面量：上位机工具从
 镜像二进制中提取升级后的启动戳候选串。
 
-## LED 心跳 — `K_THREAD_DEFINE` + devicetree
+## UART tick — `K_THREAD_DEFINE` + Kconfig
 
-`app/src/led.c` 用静态线程注册，LED 来自 devicetree 的 `led0` alias。alias
-不存在时该文件不产生任何代码，应用仍可构建运行。参考板的 LED 引脚不属于
-QBOOT 契约，此处不臆造引脚；按实际板卡在 `app/app.overlay` 增加 `led0` 即可。
+`app/src/uart_tick.c` 用静态线程注册，按间隔打印一行 `[tick]`（默认
+1000 ms，`CONFIG_QUILLA_ZP_UART_TICK` / `CONFIG_QUILLA_ZP_UART_TICK_MS`）。
+本板无 LED，控制台心跳兼作上板时钟对表手段：基于 SysTick uptime 的绝对
+时限调度保证周期无累积漂移，数行对钟即可核验声明的
+`CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC`。
 
 ## META 记录写入 — flash API 与 chosen 节点
 
@@ -80,7 +82,8 @@ Kconfig 旋钮；记录位于受签名保护的镜像内。
 
 `app/boards/gd/gd32f502ve_quilla/` 是 HWMv2 out-of-tree 板级定义，用
 `-DBOARD_ROOT=app` 选中。复用上游 `gd32f50x` SoC 描述，只覆盖型号相关值：
-512 KiB Flash、64 KiB SRAM、160 MHz，以及 USART0 重映射到 PB6/PB7（AF0）、
+512 KiB Flash、64 KiB SRAM、200 MHz 主频（与 `app/CMakeLists.txt` 选定的
+vendor SystemInit PLL 档位一致），以及 USART0 重映射到 PB6/PB7（AF0）、
 115200。`chosen` 指定 console、shell UART 与 flash controller；
 `app/app.overlay` 留给不属于 QBOOT 契约的板级接线。
 

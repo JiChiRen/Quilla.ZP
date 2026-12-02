@@ -163,8 +163,15 @@ command in this section in both ZP and FR repositories.
 
 Geometry is not the only MCU-specific item. QBOOT jumps **without resetting
 RCC**, and Quilla.FR hit a 6x baud mismatch because the HAL derives UART baud
-from the stale `SystemCoreClock` variable. This project declares 160 MHz in
-the board DTS to match QBOOT's inherited clock tree; a new port must confirm
-that the inherited clock and Zephyr's baud derivation agree. This is listed as
-an on-target verification item in `doc/qboot-adaptation.md` and has not been
-verified yet.
+from the stale `SystemCoreClock` variable. On this board the APP does **not**
+inherit QBOOT's 160 MHz tree: the vendor `SystemInit()` reconfigures the PLL
+itself, and the 200 MHz scenario is selected by a compile definition injected
+from `app/CMakeLists.txt` (`__SYSTEM_CLOCK_200M_PLL_HXTAL=200000000`). The
+board DTS declares that same value so Zephyr's SysTick conversion matches the
+programmed clock. A new port must keep these three in step — the SystemInit
+scenario, the DTS `clock-frequency`, and the vendor frequency grade (the
+GD32F502VE tops out at 200 MHz; the 252/280 MHz scenarios belong to the
+GD32F503/505 grades). The GD32 UART driver derives baud from live registers,
+so a wrong declared frequency would not corrupt the console — verify the
+clock by counting the `[tick]` console lines (app/src/uart_tick.c) against a
+wall clock instead.
